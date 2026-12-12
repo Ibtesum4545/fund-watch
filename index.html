@@ -11,7 +11,7 @@
   color-scheme:light;
   --plane:#f3f5f8; --surface:#fff; --ink:#191919; --ink2:#5f6368; --grid:#e7e7e7; --axis:#c2c2c2;
   --border:rgba(11,11,11,.10); --accent:#1757ac; --accent-wash:#e8f0fb; --up:#006c10; --down:#c2282a;
-  --c-equity:#257de0; --c-govt:#f47230; --c-corp:#00b894; --c-td:#f2a600; --c-mf:#ee7fac; --c-pref:#008a17; --c-cash:#b4b9c0;
+  --c-equity:#257de0; --c-govt:#f47230; --c-corp:#00b894; --c-td:#f2a600; --c-mf:#ee7fac; --c-pref:#008a17; --c-cash:#b4b9c0; --c-dsex:#785ee8;
   --pos:#257de0; --neg:#ec4647;
   --display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -21,7 +21,7 @@
     color-scheme:dark;
     --plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
     --border:rgba(255,255,255,.10); --accent:#6aabf1; --accent-wash:#14263d; --up:#53c556; --down:#eb6263;
-    --c-equity:#338ced; --c-govt:#e76624; --c-corp:#00a888; --c-td:#d28e05; --c-mf:#e24d8b; --c-pref:#0aac23; --c-cash:#5a5f66;
+    --c-equity:#338ced; --c-govt:#e76624; --c-corp:#00a888; --c-td:#d28e05; --c-mf:#e24d8b; --c-pref:#0aac23; --c-cash:#5a5f66; --c-dsex:#8873e9;
     --pos:#338ced; --neg:#eb6263;
   }
 }
@@ -29,7 +29,7 @@
     color-scheme:dark;
     --plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
     --border:rgba(255,255,255,.10); --accent:#6aabf1; --accent-wash:#14263d; --up:#53c556; --down:#eb6263;
-    --c-equity:#338ced; --c-govt:#e76624; --c-corp:#00a888; --c-td:#d28e05; --c-mf:#e24d8b; --c-pref:#0aac23; --c-cash:#5a5f66;
+    --c-equity:#338ced; --c-govt:#e76624; --c-corp:#00a888; --c-td:#d28e05; --c-mf:#e24d8b; --c-pref:#0aac23; --c-cash:#5a5f66; --c-dsex:#8873e9;
     --pos:#338ced; --neg:#eb6263;
 }
 *{box-sizing:border-box}
@@ -278,6 +278,37 @@ footer p{max-width:90ch}
 }
 @media (max-width:520px){.cols4{grid-template-columns:1fr}.stat b{font-size:23px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- DSEX chart (Buying and selling) ---------- */
+.dx-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 6px;font-size:12.5px;color:var(--ink2)}
+.dx-legend span{display:inline-flex;align-items:center;gap:6px}
+.dx-legend i{display:inline-block;width:14px;height:0;border-top:2px solid var(--c-dsex)}
+.dx-legend i.dash{border-top-style:dashed}
+.dx-legend i.ring{width:10px;height:10px;border:2px solid var(--c-dsex);border-radius:50%;background:var(--surface)}
+#dsex{width:100%;position:relative}
+#dsex svg{display:block;width:100%;height:auto;overflow:visible}
+#dsex .dx-grid{stroke:var(--grid);stroke-width:1}
+#dsex .dx-tick{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+#dsex .dx-q{fill:var(--ink2);font-size:12px;font-weight:600}
+#dsex .dx-sep{stroke:var(--axis);stroke-width:1;stroke-dasharray:5 4}
+#dsex .dx-band{fill:var(--ink);opacity:.035}
+#dsex .dx-line{fill:none;stroke:var(--c-dsex);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#dsex .dx-line.dash{stroke-dasharray:6 5}
+#dsex .dx-area{fill:var(--c-dsex);opacity:.12}
+#dsex .dx-dot{fill:var(--c-dsex);stroke:var(--surface);stroke-width:1.5}
+#dsex .dx-dot.pend{fill:var(--surface);stroke:var(--c-dsex);stroke-width:2}
+#dsex .dx-ring{fill:none;stroke:var(--c-dsex);stroke-width:1.5;opacity:.55}
+#dsex .dx-note{fill:var(--ink);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .5s}
+#dsex .dx-note.on{opacity:1}
+#dsex .dx-hit{fill:transparent;cursor:crosshair}
+#dsex .dx-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#dsex .dx-guide{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity .15s;pointer-events:none}
+#dsex .dx-col:hover .dx-guide,#dsex .dx-col:focus-within .dx-guide{opacity:.6}
+.dx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.dx-stats div{background:var(--plane);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.dx-stats b{display:block;font:700 18px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dx-stats small{display:block;color:var(--ink2);font-size:12.5px;line-height:1.35}
+@media (max-width:640px){.dx-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -641,6 +672,7 @@ function renderActivity(){
   '<div class="panel"><h2>By type of asset</h2><p class="sub">How the money moved, split by type of asset, at cost, in million BDT. Money put in is on the left and money taken out is on the right.</p>'+
     pieHtml(byCls)+
     '<details class="tbl"><summary>Show as table</summary>'+table([{t:'Asset type'},{t:'Put in (mn)',n:1},{t:'Taken out (mn)',n:1},{t:'Net (mn)',n:1}],byCls.map(x=>({c:[esc(x.c),fmt(x.inv),fmt(x.div),sgn(x.inv-x.div)]})))+'</details></div>'+
+   dsexPanel()+
    sectorPanel(a,b)+
    '<div class="panel"><h2>By fund</h2><p class="sub">Which funds were adding to their portfolios and which were reducing them. Put in and taken out, at cost, in million BDT. Select a fund to open it.</p>'+
     pairedBars(byFund.map(x=>({name:shortFund(x.f),key:x.f,inv:x.inv,div:x.div,click:'fund:'+x.f,tip:x.f+'\nPut in: '+fmt(x.inv)+' mn\nTaken out: '+fmt(x.div)+' mn\nNet: '+sgn(x.inv-x.div)+' mn'})))+'</div>'+
@@ -648,6 +680,110 @@ function renderActivity(){
     table([{t:'Investment'},{t:'Type'},{t:'Net added (mn)',n:1},{t:'Funds buying',n:1}],bought.map(x=>({go:'stock:'+x.s,c:[nm(x.s),esc(x.c),'<span class="up">'+sgn(x.net)+'</span>',x.buy]})))+'</div>'+
    '<div class="panel"><h2>Most sold</h2><p class="sub">Net money taken out across all funds. Bonds that reach their end date also show up here.</p>'+
     table([{t:'Investment'},{t:'Type'},{t:'Net removed (mn)',n:1},{t:'Funds selling',n:1}],sold.map(x=>({go:'stock:'+x.s,c:[nm(x.s),esc(x.c),'<span class="down">'+sgn(x.net)+'</span>',x.sell]})))+'</div></div>'+'';
+}
+
+/* ---------- DSEX monthly closes (Buying and selling) ---------- */
+const DSEX={m:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],v:[5154.31,5600.27,5178.31,5286.87,5335.87,5762.83,5895.58,5598.08,5550.44,5417.44,5564.26,5617.89]};
+let DX_RAF=0,DX_IO=null,DX_RO=null;
+function dsexPanel(){
+  const v=DSEX.v,hi=Math.max(...v),lo=Math.min(...v),q1=v[2],q3=v[8];
+  const pc=(a,b)=>((b/a-1)*100);
+  return '<div class="panel"><h2>The market behind the moves: DSEX in 2026</h2>'+
+  '<p class="sub">The DSEX is the main index of the Dhaka Stock Exchange. Here is where it closed at the end of each month, grouped by quarter. Each point sits at the end of its month and shows that month’s closing value. The funds report on the last day of each quarter, so the rings mark those dates exactly: Q1 on 31 March, Q2 on 30 June and Q3 on 30 September. Compare them to see how the market moved between Q1 to Q2, Q2 to Q3 and Q1 to Q3.</p>'+
+  '<div class="dx-legend"><span><i></i>Monthly close</span><span><i class="dash"></i>December so far (not yet final)</span><span><i class="ring"></i>Fund reporting date (quarter-end)</span></div>'+
+  '<div id="dsex" role="img" aria-label="Line chart of DSEX monthly closing prices in 2026: '+DSEX.m.map((m,i)=>m+' '+fmt(v[i],0)).join(', ')+'. December is the latest value so far."></div>'+
+  '<div class="dx-stats">'+
+    '<div><b>'+fmt(v[11],2)+'</b><small>Latest close (December, so far)</small></div>'+
+    '<div><b>'+fmt(hi,2)+'</b><small>Year high, '+DSEX.m[v.indexOf(hi)]+'</small></div>'+
+    '<div><b>'+fmt(lo,2)+'</b><small>Year low, '+DSEX.m[v.indexOf(lo)]+'</small></div>'+
+    '<div><b style="color:'+(q3>=q1?'var(--up)':'var(--down)')+'">'+(q3>=q1?'+':'−')+Math.abs(pc(q1,q3)).toFixed(1)+'%</b><small>Change from Mar to Sep close</small></div>'+
+  '</div>'+
+  '<details class="tbl"><summary>Show as table</summary>'+table([{t:'Month'},{t:'Close',n:1},{t:'Change',n:1}],DSEX.m.map((m,i)=>({c:[m+(i===11?' (so far)':''),fmt(v[i],2),i?'<span class="'+(v[i]>=v[i-1]?'up':'down')+'">'+(v[i]>=v[i-1]?'+':'−')+Math.abs(pc(v[i-1],v[i])).toFixed(1)+'%</span>':'–']})))+'</details></div>';
+}
+function dsexInit(){
+  const host=document.getElementById('dsex');if(!host)return;
+  cancelAnimationFrame(DX_RAF);if(DX_IO)DX_IO.disconnect();if(DX_RO)DX_RO.disconnect();
+  const NS='http://www.w3.org/2000/svg',v=DSEX.v,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY=[2,5,8],LO=5000,HI=6100;
+  let started=false,done=false,lastW=0,api=null;
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+  function build(){
+    const W=Math.max(300,host.clientWidth||720),H=W<520?270:340,m={l:W<520?42:50,r:W<520?10:16,t:28,b:30};
+    const pw=W-m.l-m.r,ph=H-m.t-m.b,cw=pw/12;
+    const TT=[1,2,3,4,5,6,7,8,9,10,11,11+11/31],X=i=>m.l+TT[i]*cw,Y=x=>m.t+ph*(1-(x-LO)/(HI-LO));
+    host.textContent='';
+    const svg=el('svg',{viewBox:'0 0 '+W+' '+H,'aria-hidden':'true'},host);
+    const defs=el('defs',{},svg),cp=el('clipPath',{id:'dxclip'},defs),cr=el('rect',{x:0,y:0,width:0,height:H+10},cp);
+    // quarter bands, separators and labels
+    const names=['Q1','Q2','Q3','Q4 (pending)'];
+    for(let q=0;q<4;q++){
+      const x0=m.l+q*3*cw,x1=x0+3*cw;
+      if(q%2===1)el('rect',{class:'dx-band',x:x0,y:m.t,width:x1-x0,height:ph},svg);
+      if(q>0)el('line',{class:'dx-sep',x1:x0,x2:x0,y1:m.t,y2:m.t+ph},svg);
+      const t=el('text',{class:'dx-q',x:(x0+x1)/2,y:m.t-10,'text-anchor':'middle'},svg);t.textContent=names[q];
+    }
+    // grid + y ticks
+    for(let g=5000;g<=6000;g+=200){
+      el('line',{class:'dx-grid',x1:m.l,x2:W-m.r,y1:Y(g),y2:Y(g)},svg);
+      const t=el('text',{class:'dx-tick',x:m.l-8,y:Y(g)+4,'text-anchor':'end'},svg);t.textContent=g.toLocaleString();
+    }
+    // smooth path (Catmull-Rom to Bezier)
+    const P=v.map((x,i)=>[X(i),Y(x)]),seg=[];
+    for(let i=0;i<P.length-1;i++){
+      const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||P[i+1],f=.18;
+      const c1=[p1[0]+(p2[0]-p0[0])*f,p1[1]+(p2[1]-p0[1])*f],c2=[p2[0]-(p3[0]-p1[0])*f,p2[1]-(p3[1]-p1[1])*f];
+      seg.push('C'+c1.map(n=>n.toFixed(1))+' '+c2.map(n=>n.toFixed(1))+' '+p2.map(n=>n.toFixed(1)));
+    }
+    const base=m.t+ph,fmtP=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+    const g=el('g',{'clip-path':'url(#dxclip)'},svg);
+    el('path',{class:'dx-area',d:'M'+fmtP(P[0])+seg.join('')+'L'+P[11][0].toFixed(1)+' '+base+'L'+P[0][0].toFixed(1)+' '+base+'Z'},g);
+    el('path',{class:'dx-line',d:'M'+fmtP(P[0])+seg.slice(0,10).join('')},g);
+    el('path',{class:'dx-line dash',d:'M'+fmtP(P[10])+seg[10]},g);
+    // dots
+    const dots=P.map((p,i)=>{
+      if(KEY.includes(i))el('circle',{class:'dx-ring',cx:p[0],cy:p[1],r:9},g);
+      return el('circle',{class:'dx-dot'+(i===11?' pend':''),cx:p[0],cy:p[1],r:0},g);
+    });
+    // high / low notes
+    const hiI=v.indexOf(Math.max(...v)),loI=v.indexOf(Math.min(...v));
+    const notes=[[hiI,'High '+fmt(v[hiI],0),-14],[loI,'Low '+fmt(v[loI],0),22]].map(([i,txt,dy])=>{
+      const t=el('text',{class:'dx-note',x:P[i][0],y:P[i][1]+dy,'text-anchor':'middle'},svg);t.textContent=txt;return t;
+    });
+    // month labels
+    DSEX.m.forEach((mm,i)=>{const t=el('text',{class:'dx-tick',x:m.l+(i+.5)*cw,y:H-8,'text-anchor':'middle'},svg);t.textContent=i===11?'Dec*':(W<420?mm[0]:mm);});
+    // hover/focus columns
+    DSEX.m.forEach((mm,i)=>{
+      const c=el('g',{class:'dx-col'},svg);
+      el('line',{class:'dx-guide',x1:X(i),x2:X(i),y1:m.t,y2:base},c);
+      const d=i?v[i]-v[i-1]:0;
+      const tipTxt=mm+' 2026'+(i===11?' (so far)':'')+'\nClose: '+fmt(v[i],2)+(i?'\nvs '+DSEX.m[i-1]+': '+(d>=0?'+':'−')+Math.abs(d/v[i-1]*100).toFixed(1)+'%':'')+(KEY.includes(i)?'\nFund reporting date: '+['31 Mar','','','','','30 Jun','','','30 Sep'][i]+' 2026':'');
+      const hx0=i?(X(i-1)+X(i))/2:m.l,hx1=i<11?(X(i)+X(i+1))/2:W-m.r;
+      el('rect',{class:'dx-hit',x:hx0,y:m.t,width:hx1-hx0,height:ph,tabindex:0,'data-tip':tipTxt,'aria-label':tipTxt.replace(/\n/g,', ')},c);
+    });
+    return {W,cr,dots,P,notes,cw};
+  }
+  function draw(k){
+    const e=1-Math.pow(1-k,3),x=api.W*e;
+    api.cr.setAttribute('width',x);
+    api.dots.forEach((d,i)=>{const t=Math.max(0,Math.min(1,(x-api.P[i][0]+4)/26));d.setAttribute('r',(i===11?5:3.6)*(t<1?t*(2-t)*1.15:1));});
+    api.notes.forEach(n=>n.classList.toggle('on',k>=.97));
+  }
+  function run(){
+    if(started)return;started=true;
+    if(reduced){draw(1);done=true;return;}
+    draw(0);const t0=performance.now(),dur=2200;
+    const f=now=>{const k=Math.max(0,Math.min((now-t0)/dur,1));draw(k);if(k<1)DX_RAF=requestAnimationFrame(f);else done=true;};
+    DX_RAF=requestAnimationFrame(f);
+  }
+  api=build();lastW=host.clientWidth;draw(0);
+  if('IntersectionObserver' in window){
+    DX_IO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){run();DX_IO.disconnect();}},{threshold:.35});
+    DX_IO.observe(host);
+  }else run();
+  if('ResizeObserver' in window){
+    DX_RO=new ResizeObserver(()=>{const w=host.clientWidth;if(!w||Math.abs(w-lastW)<2)return;lastW=w;api=build();draw(done||reduced?1:(started?1:0));});
+    DX_RO.observe(host);
+  }
 }
 
 /* ---------- STOCKS ---------- */
@@ -740,7 +876,7 @@ function go(tab,keepScroll){
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+tab));
   $('#nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'"'+(k===tab?' aria-current="page"':'')+'>'+l+'</button>').join('');
   RENDER[tab]();
-  if(tab==='activity')animatePie();
+  if(tab==='activity'){animatePie();dsexInit();}
   if(!keepScroll)scrollTo(0,0);
   history.replaceState(null,'','#'+tab);
 }
