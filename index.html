@@ -49,6 +49,14 @@ header.top{background:var(--surface);border-bottom:1px solid var(--border);posit
 .bar{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap}
 .brand{font:700 19px var(--display);letter-spacing:-.02em;white-space:nowrap}
 .brand span{color:var(--accent)}
+.brand.fx{position:relative;display:inline-block}
+.brand.fx .bz{visibility:hidden}
+.brand.fx .ba{position:absolute;left:0;top:0;white-space:pre;pointer-events:none;color:var(--ink)}
+.brand.fx .ba i{position:absolute;top:0;font-style:normal;white-space:pre}
+.brand.fx .ba i.b{color:var(--accent)}
+.brand.fx .ba i.s{opacity:.55}
+.brand.fx .ba u{position:absolute;top:2px;bottom:2px;width:2px;background:var(--accent);text-decoration:none;animation:brandcaret .9s steps(1) infinite}
+@keyframes brandcaret{50%{opacity:0}}
 nav{display:flex;gap:2px;overflow-x:auto;margin-left:auto}
 .themebtn{font:600 13px var(--body);display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .themebtn:hover{background:var(--accent-wash)}
@@ -256,6 +264,11 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:600}
 /* learn */
 .learn{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .learn .panel{margin:0}
+.learn .panel.wide{grid-column:1/-1}
+.learn dd.ex{font-size:13px;opacity:.85;margin-top:1px}
+.learn .panel.wide dl{columns:2;column-gap:32px}
+.learn .panel.wide dt,.learn .panel.wide dd{break-inside:avoid}
+@media (max-width:760px){.learn .panel.wide dl{columns:1}}
 .learn h3{margin-bottom:8px}
 dl{margin:0}
 dt{font-weight:600;margin-top:10px}
@@ -265,7 +278,7 @@ dd{margin:2px 0 0;color:var(--ink2)}
 .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
 
 footer{border-top:1px solid var(--border);padding:22px 0 40px;color:var(--ink2);font-size:13px}
-footer p{max-width:90ch}
+footer p{max-width:none}
 
 @media (max-width:860px){
   .pie2{grid-template-columns:1fr}
@@ -309,11 +322,25 @@ footer p{max-width:90ch}
 .dx-stats b{display:block;font:700 18px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .dx-stats small{display:block;color:var(--ink2);font-size:12.5px;line-height:1.35}
 @media (max-width:640px){.dx-stats{grid-template-columns:repeat(2,1fr)}}
+.dx-h{font:700 16px var(--display);margin:22px 0 4px}
+.dx-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.dx-card{background:var(--plane);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.dx-card h4{margin:0 0 2px;font-size:14px;font-weight:700}
+.dx-card .mk{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.dx-card .mk b{font-variant-numeric:tabular-nums}
+.dx-card .big{font:700 22px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:0}
+.dx-card .big small{font:500 12.5px var(--body,inherit);color:var(--ink2);margin-left:4px}
+.dx-card ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:var(--ink2)}
+.dx-card li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--border)}
+.dx-card li b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.dx-caveat{font-size:13px;color:var(--ink2);margin:12px 0 0;max-width:none}
+@media (max-width:860px){.dx-flow{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <div class="brand">Fund Watch <span>Bangladesh</span></div>
+  <div class="brand" id="brand" aria-label="Fund Watch Bangladesh">Fund Watch <span>Bangladesh</span></div>
   <nav id="nav" aria-label="Sections"></nav>
   <button class="themebtn" id="themeBtn" type="button"></button>
 </div></header>
@@ -685,6 +712,30 @@ function renderActivity(){
 /* ---------- DSEX monthly closes (Buying and selling) ---------- */
 const DSEX={m:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],v:[5154.31,5600.27,5178.31,5286.87,5335.87,5762.83,5895.58,5598.08,5550.44,5417.44,5564.26,5617.89]};
 let DX_RAF=0,DX_IO=null,DX_RO=null;
+function dsexFlow(){
+  const eq=POSL.filter(p=>p.c==='Equity'),idx=[2,5,8],v=DSEX.v;
+  const LBL=['Q1 → Q2 (31 Mar to 30 Jun)','Q2 → Q3 (30 Jun to 30 Sep)','Q1 → Q3 (31 Mar to 30 Sep)'];
+  const share=q=>{const t=allCost(q);return t?sum(D.funds.map(f=>FM[f].cost[q].Equity||0))/t:0;};
+  const cards=[[0,1],[1,2],[0,2]].map(([a,b],n)=>{
+    let buy=0,sell=0;
+    eq.forEach(p=>{const ac=action(p,a,b),d=delta(p,a,b);if(ac==='New'||ac==='Increased')buy+=d;else if(ac==='Decreased'||ac==='Exited')sell-=d;});
+    let add=0,cut=0;
+    D.funds.forEach(f=>{const d=(FM[f].cost[b].Equity||0)-(FM[f].cost[a].Equity||0);if(d>=THRESH)add++;else if(d<=-THRESH)cut++;});
+    const net=buy-sell,ch=v[idx[b]]/v[idx[a]]-1;
+    return '<div class="dx-card"><h4>'+LBL[n]+'</h4>'+
+      '<p class="mk">DSEX <b>'+fmt(v[idx[a]],0)+' → '+fmt(v[idx[b]],0)+'</b> <b class="'+(ch>=0?'up':'down')+'">('+spct(ch)+')</b></p>'+
+      '<p class="big '+(net>=0?'up':'down')+'">'+(net>=0?'+':'−')+fmt(Math.abs(net),0)+'<small>mn BDT net in shares</small></p>'+
+      '<ul><li><span>Bought (new + more)</span><b>'+fmt(buy,0)+' mn</b></li>'+
+      '<li><span>Sold (less + exited)</span><b>'+fmt(sell,0)+' mn</b></li>'+
+      '<li><span>Funds adding shares</span><b>'+add+' of '+N+'</b></li>'+
+      '<li><span>Funds cutting shares</span><b>'+cut+' of '+N+'</b></li>'+
+      '<li><span>Shares as % of invested</span><b>'+pct(share(a),0)+' → '+pct(share(b),0)+'</b></li></ul></div>';
+  }).join('');
+  return '<h3 class="dx-h">How the funds moved with the market</h3>'+
+   '<p class="sub" style="margin:0">All '+N+' funds added together, shares (equity) only, measured at cost. “Invested” leaves out cash.</p>'+
+   '<div class="dx-flow">'+cards+'</div>'+
+   '<p class="dx-caveat">This shows what the funds’ holdings did while the market moved. It does not show why. Funds report only at quarter-end, so trades made inside a quarter are not visible, and unit holders buying or selling can also change what a fund does. This is not advice to copy what any fund did.</p>';
+}
 function dsexPanel(){
   const v=DSEX.v,hi=Math.max(...v),lo=Math.min(...v),q1=v[2],q3=v[8];
   const pc=(a,b)=>((b/a-1)*100);
@@ -698,6 +749,7 @@ function dsexPanel(){
     '<div><b>'+fmt(lo,2)+'</b><small>Year low, '+DSEX.m[v.indexOf(lo)]+'</small></div>'+
     '<div><b style="color:'+(q3>=q1?'var(--up)':'var(--down)')+'">'+(q3>=q1?'+':'−')+Math.abs(pc(q1,q3)).toFixed(1)+'%</b><small>Change from Mar to Sep close</small></div>'+
   '</div>'+
+  dsexFlow()+
   '<details class="tbl"><summary>Show as table</summary>'+table([{t:'Month'},{t:'Close',n:1},{t:'Change',n:1}],DSEX.m.map((m,i)=>({c:[m+(i===11?' (so far)':''),fmt(v[i],2),i?'<span class="'+(v[i]>=v[i-1]?'up':'down')+'">'+(v[i]>=v[i-1]?'+':'−')+Math.abs(pc(v[i-1],v[i])).toFixed(1)+'%</span>':'–']})))+'</details></div>';
 }
 function dsexInit(){
@@ -846,15 +898,25 @@ function renderStockDetail(){
 }
 
 /* ---------- LEARN ---------- */
+function fundTypesPanel(){
+  const names=(typeof D!=='undefined'&&D.funds)?D.funds:[];
+  const cnt=re=>names.filter(n=>re.test(n)).length;
+  const on=re=>{const c=cnt(re);return c?'<dd class="ex">On this site: '+c+' fund'+(c>1?'s':'')+' with this word in the name.</dd>':'';};
+  return '<div class="panel wide"><h3>Types of funds</h3><p>Funds are usually grouped by what they aim to do. The group tells you the goal, not a promise. Check each fund’s own documents for its real mix of assets.</p><dl>'+
+   '<dt>Growth fund</dt><dd>Aims to grow your money over a long time, mostly by holding shares. It can rise a lot, and it can fall a lot too.</dd>'+on(/growth/i)+
+   '<dt>Balanced fund</dt><dd>Mixes shares with bonds and deposits. The bonds and deposits can soften the ups and downs of the shares, but they also limit how much the fund can grow.</dd>'+on(/balanced/i)+
+   '<dt>Income fund (fixed income)</dt><dd>Holds mostly bonds, treasury securities and bank deposits. It aims for regular, steadier income instead of big gains.</dd>'+on(/income/i)+
+   '<dt>Shariah fund</dt><dd>Invests only in companies and instruments that follow Islamic rules, so it avoids things like interest-based lending, alcohol and gambling.</dd>'+on(/shariah/i)+
+   '<dt>Sector or theme fund</dt><dd>Focuses on one idea, such as consumer goods or building up a gratuity (retirement payment) fund.</dd>'+
+   '<dt>Open-end and closed-end</dt><dd>An <b>open-end</b> fund creates and buys back units all the time, so you can usually join or leave at the fund’s price. A <b>closed-end</b> fund has a fixed number of units that trade on the stock exchange, like a share, and the price may differ from the value of what it holds.</dd>'+
+  '</dl></div>';
+}
 function renderLearn(){
   const sw=c=>'<span class="swatch" style="background:'+CCOL[c]+'"></span>';
   $('#p-learn').innerHTML=
-  '<div class="head"><h1>How funds work</h1><p class="lede">Short answers to what you need to know before reading the charts.</p></div>'+
+  '<div class="head"><h1>Learn &amp; About</h1><p class="lede">What the different kinds of funds mean, what the asset types are, and who made this site.</p></div>'+
   '<div class="learn">'+
-   '<div class="panel"><h3>What is a mutual or unit fund?</h3><p>Many investors put money into one pot. A professional fund manager uses the pot to buy shares, bonds and other assets. Each investor owns a slice of the pot through units. If the investments rise in value, the value of each unit rises with them.</p><p>The manager decides what to buy and sell, and the fund charges fees for doing this.</p></div>'+
-   '<div class="panel"><h3>Why do the funds publish what they hold?</h3><p>Regulated funds report their portfolios regularly so investors can see where their money is. That is the information on this site. It is a snapshot at the end of each quarter, not a record of every trade.</p></div>'+
-   '<div class="panel"><h3>Cost value and market value</h3><p><b>Cost value</b> is what the fund paid. <b>Market value</b> is what the holdings would be worth at the quarter-end price. When market value is higher than cost, the fund has an <b>unrealised gain</b>: a gain on paper that is only locked in if the fund sells.</p><p>This site uses cost to measure buying and selling, because cost only changes when the fund trades. It uses market value to show how big each holding is.</p></div>'+
-   '<div class="panel"><h3>How to read “bought” and “sold”</h3><dl><dt>New</dt><dd>The fund held none at the earlier date and holds some now.</dd><dt>Bought more / Sold some</dt><dd>Cost value rose or fell by at least '+THRESH+' mn BDT.</dd><dt>Fully exited</dt><dd>The fund held it before and holds none now. A bond may simply have matured.</dd><dt>Little change</dt><dd>The change was too small to count as a trade.</dd></dl></div>'+
+   fundTypesPanel()+
    '<div class="panel"><h3>Types of assets</h3><dl>'+
     '<dt>'+sw('Equity')+'Equity</dt><dd>Shares of listed companies. The fund owns a small part of each company. These usually move the most in price.</dd>'+
     '<dt>'+sw('Govt Securities')+'Government securities</dt><dd>Treasury bonds and bills. The government borrows from the fund and pays it back with interest.</dd>'+
@@ -863,12 +925,14 @@ function renderLearn(){
     '<dt>'+sw('Mutual Fund')+'Mutual funds</dt><dd>Some funds hold units of other funds.</dd>'+
     '<dt>'+sw('Preference Share')+'Preference shares</dt><dd>Shares that pay a set dividend before ordinary shareholders are paid.</dd>'+
     '<dt>'+sw('Cash')+'Cash</dt><dd>Money held at the bank, ready to use for new investments or to pay investors who sell units.</dd></dl></div>'+
+   '<div class="panel"><h3>About this site</h3><p>Made by <b>Md. Ibtesum</b>, a student at the <b>University of Dhaka</b>.</p><p>This site tracks where funds invest and divest across their portfolios, and when they made those moves. It began as a side hobby: when I started investing in the share market, I became fascinated by how funds build their portfolios, so I began analyzing their activity.</p><p>Here you can see which stocks funds have bought or sold, when they made those changes, and how their portfolios shift over time. It’s built for everyday investors, students, and anyone curious about the patterns behind fund activity.</p><p>All data comes from respected funds’ quarterly reports and is updated quarterly. This site is for information and learning only and is not financial advice.</p><p>I’m always improving it, so if you have feedback or ideas, I’d love to hear from you at <a href="mailto:ibtesum02@gmail.com">ibtesum02@gmail.com</a>.</p></div>'+
+   '<div class="panel"><h3>Where the numbers come from</h3><dl><dt>Fund holdings</dt><dd>Quarterly portfolio statements of '+N+' funds, as at 31 Mar, 30 Jun and 30 Sep 2026.</dd><dt>Amounts</dt><dd>Million BDT (mn). Buying and selling are estimated from the change in cost value between two dates; a change of at least '+THRESH+' mn BDT counts as a trade.</dd><dt>Market index</dt><dd>The DSEX chart uses the index’s closing value at the end of each month in 2026. December is not final yet.</dd></dl></div>'+
    '<div class="panel"><h3>What this data cannot tell you</h3><p>It does not include fund prices (NAV), returns, fees or the dates of individual trades. </p><p>Do not use it alone to pick a fund. Compare returns, costs and risk, and read each fund’s own documents.</p></div>'+
   '</div>';
 }
 
 /* ---------- router ---------- */
-const TABS=[['overview','Overview'],['funds','Funds'],['activity','Buying & selling'],['stocks','Look up a stock'],['learn','Learn']];
+const TABS=[['overview','Overview'],['funds','Funds'],['activity','Buying & selling'],['stocks','Look up a stock'],['learn','Learn & About']];
 const RENDER={overview:renderOverview,funds:renderFunds,activity:renderActivity,stocks:renderStocks,learn:renderLearn};
 function go(tab,keepScroll){
   if(!RENDER[tab])tab='overview';
@@ -904,6 +968,67 @@ go(S.tab,true);
   btn.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('fw-theme',n);}catch(e){}paint();});
   if(mq.addEventListener)mq.addEventListener('change',paint);
   paint();
+})();
+</script>
+<script>
+(function(){
+  var el=document.getElementById('brand');if(!el)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var parts=[['Fund Watch ',0],['Bangladesh',1]],chars=[];
+  parts.forEach(function(p){p[0].split('').forEach(function(c){chars.push({c:c,b:p[1]});});});
+  var POOL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#%&@$*+=?';
+  var sizer=document.createElement('span');sizer.className='bz';sizer.setAttribute('aria-hidden','true');sizer.innerHTML=el.innerHTML;
+  var anim=document.createElement('span');anim.className='ba';anim.setAttribute('aria-hidden','true');
+  var nodes=[],caret=document.createElement('u');
+  el.classList.add('fx');el.textContent='';el.appendChild(sizer);el.appendChild(anim);
+  // per-character slots, measured from the hidden real text so nothing jumps
+  var lefts=[],widths=[];
+  function measure(){
+    var r=document.createRange(),tn=[],w=document.createTreeWalker(sizer,NodeFilter.SHOW_TEXT),n,i=0,base=sizer.getBoundingClientRect().left;
+    lefts=[];widths=[];
+    while((n=w.nextNode())){for(var k=0;k<n.length;k++){r.setStart(n,k);r.setEnd(n,k+1);var b=r.getBoundingClientRect();lefts[i]=b.left-base;widths[i]=b.width;i++;}}
+    anim.textContent='';nodes=chars.map(function(ch,j){var e=document.createElement('i');e.style.left=lefts[j]+'px';e.style.width=widths[j]+'px';e.className=ch.b?'b':'';anim.appendChild(e);return e;});
+    anim.appendChild(caret);draw(state);
+  }
+  // state: shown[i] = 0 hidden, 1 scrambling, 2 final
+  var state=chars.map(function(){return 0;}),tick=0;
+  function draw(st){
+    var last=-1;
+    for(var i=0;i<nodes.length;i++){
+      var e=nodes[i],c=chars[i].c;
+      if(st[i]===0){e.textContent='';e.classList.remove('s');}
+      else if(st[i]===1){e.textContent=c===' '?' ':POOL.charAt((Math.random()*POOL.length)|0);e.classList.add('s');last=i;}
+      else{e.textContent=c;e.classList.remove('s');last=i;}
+    }
+    var x=last<0?0:lefts[last]+widths[last]+1;caret.style.left=x+'px';
+  }
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  var alive=true;document.addEventListener('visibilitychange',function(){alive=!document.hidden;});
+  async function type(){
+    for(var i=0;i<chars.length;i++){
+      state[i]=1;
+      for(var k=0;k<4;k++){draw(state);await sleep(38);}   // letter "fumbles" through random characters
+      state[i]=2;draw(state);await sleep(45);
+    }
+  }
+  async function erase(){
+    for(var i=chars.length-1;i>=0;i--){
+      state[i]=1;draw(state);await sleep(22);
+      state[i]=0;draw(state);await sleep(14);
+    }
+  }
+  async function loop(){
+    for(;;){
+      await type();
+      await sleep(3600);
+      while(!alive)await sleep(300);
+      await erase();
+      await sleep(500);
+    }
+  }
+  var go=function(){measure();loop();};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
+  var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(measure,150);});
 })();
 </script>
 </body>
